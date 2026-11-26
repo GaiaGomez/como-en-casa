@@ -193,6 +193,12 @@ export function TeamManagementClient({
     )
   );
   const pendingTipWrites = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  // Cola de guardado de días trabajados: cada clic espera a que termine el
+  // anterior. Sin esto, dos clics rápidos (marcar → desmarcar) mandaban dos
+  // peticiones en paralelo y si llegaban al servidor en desorden, la BD se
+  // quedaba con el valor viejo aunque la pantalla mostrara el nuevo.
+  const workDayQueue = useRef<Promise<void>>(Promise.resolve());
+  const pendingWorkDayWrites = useRef(0);
   const [activeTab, setActiveTab] = useState<TeamTab>("dias");
   const [dialogMode, setDialogMode] = useState<"add" | "edit">("add");
   const [dialogEmployee, setDialogEmployee] = useState<Employee | null>(null);
@@ -205,7 +211,7 @@ export function TeamManagementClient({
   // escrituras pendientes.
   useEffect(() => {
     function warnIfPending(event: BeforeUnloadEvent) {
-      if (Object.keys(pendingTipWrites.current).length > 0) {
+      if (Object.keys(pendingTipWrites.current).length > 0 || pendingWorkDayWrites.current > 0) {
         event.preventDefault();
       }
     }
@@ -321,23 +327,34 @@ export function TeamManagementClient({
       );
     });
 
-    let dbId = weekDbIds.current[week.startDate];
-    if (!dbId) {
-      const created = await ensureTipWeek(week.startDate, week.endDate);
-      if (!created) {
+    pendingWorkDayWrites.current += 1;
+    const write = workDayQueue.current.then(async () => {
+      let dbId = weekDbIds.current[week.startDate];
+      if (!dbId) {
+        const created = await ensureTipWeek(week.startDate, week.endDate);
+        if (!created) {
+          revertWorked(week.startDate, employeeId, date, currentWorked);
+          alert("No se pudo guardar el cambio en el servidor.");
+          return;
+        }
+        weekDbIds.current[week.startDate] = created;
+        dbId = created;
+      }
+      const saved = await upsertWorkDay(dbId, employeeId, date, newWorked);
+      if (!saved) {
+        // Revertimos el check en pantalla: si no se guardó, no debe "parecer" guardado.
         revertWorked(week.startDate, employeeId, date, currentWorked);
         alert("No se pudo guardar el cambio en el servidor.");
-        return;
       }
-      weekDbIds.current[week.startDate] = created;
-      dbId = created;
-    }
-    const saved = await upsertWorkDay(dbId, employeeId, date, newWorked);
-    if (!saved) {
-      // Revertimos el check en pantalla: si no se guardó, no debe "parecer" guardado.
+    });
+    // .catch para que un error de red no deje la cola "rota" para los siguientes clics.
+    workDayQueue.current = write.catch(() => {
       revertWorked(week.startDate, employeeId, date, currentWorked);
       alert("No se pudo guardar el cambio en el servidor.");
-    }
+    }).finally(() => {
+      pendingWorkDayWrites.current -= 1;
+    });
+    await workDayQueue.current;
   }
 
   function revertWorked(weekStart: string, employeeId: string, date: string, value: boolean) {
