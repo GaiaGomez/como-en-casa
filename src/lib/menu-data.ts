@@ -550,17 +550,10 @@ export const MENU: MenuSection[] = [
         ],
       },
       {
-        title: "Infusiones calientes",
+        title: "Aromáticas",
         items: [
+          { name: "Jengibre y miel", price: "$9.000" },
           { name: "Frutos rojos", price: "$9.000" },
-          { name: "Frutos amarillos", price: "$9.000" },
-        ],
-      },
-      {
-        title: "Infusiones frías",
-        items: [
-          { name: "Jardín de lavanda", price: "$18.000" },
-          { name: "Pasión Té", price: "$18.000" },
         ],
       },
     ],
