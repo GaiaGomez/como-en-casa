@@ -204,6 +204,11 @@ export const MENU: MenuSection[] = [
           { name: "Punta de anca", price: "$39.000" },
           { name: "Churrasco", price: "$39.000" },
           { name: "Chuleta", price: "$37.000" },
+        ],
+      },
+      // Grupo aparte: el salteado tiene su propio acompañamiento (pan brioche y queso).
+      {
+        items: [
           {
             name: "Salteado",
             price: "$34.000",
