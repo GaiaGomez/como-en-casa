@@ -223,6 +223,11 @@ function Scene({ scene, sections }: { scene: MenuScene; sections: MenuSection[] 
   );
 }
 
+/** Nº de letras de la palabra más larga del título ("Hamburguesas" → 12). */
+function longestWord(title: string) {
+  return Math.max(...title.split(/\s+/).map((w) => w.length));
+}
+
 function SectionBlock({ section, kicker }: { section: MenuSection; kicker?: string }) {
   const items = section.groups.flatMap((g) => g.items ?? []);
   // Secciones de productos cortos (casi sin descripciones) → grupos en 2 columnas
@@ -235,7 +240,13 @@ function SectionBlock({ section, kicker }: { section: MenuSection; kicker?: stri
       className="scroll-mt-[200px] [&+&]:mt-16"
     >
       {kicker && <p className="cec-cond mb-2 text-[12px] font-semibold tracking-[0.34em] opacity-75">{kicker}</p>}
-      <h2 className="cec-display mb-3 text-[clamp(2.1rem,9vw,5.5rem)] [overflow-wrap:anywhere] md:text-[clamp(2.6rem,6vw,5.5rem)]">{section.title}</h2>
+      {/* El tamaño se ajusta a la palabra más larga para que nunca se corte a mitad (ver .carta-title) */}
+      <h2
+        className="cec-display carta-title mb-3"
+        style={{ "--title-chars": longestWord(section.title) } as React.CSSProperties}
+      >
+        {section.title}
+      </h2>
       {section.note && section.note !== kicker && <p className="mb-6 text-sm opacity-80">{section.note}</p>}
 
       <div className={cn("mt-6", twoCols && "sm:columns-2 sm:gap-x-10")}>

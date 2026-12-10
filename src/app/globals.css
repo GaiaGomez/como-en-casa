@@ -427,7 +427,20 @@
   padding: 90px 2rem 100px;
   min-height: 92vh;
 }
-.carta-col { width: min(600px, 52%); }
+.carta-col { width: min(600px, 52%); container-type: inline-size; }
+
+/* Títulos de sección: nunca se parten a mitad de palabra.
+   Tamaño = el menor entre el tamaño de diseño y el que hace caber la palabra
+   más larga en el ancho de la columna (100cqi = ancho de .carta-col).
+   0.76em ≈ ancho medio de una mayúscula de Gloock (con margen). */
+.carta-title {
+  --title-fit: calc(100cqi / (var(--title-chars, 10) * 0.76));
+  font-size: min(clamp(2.1rem, 9vw, 5.5rem), var(--title-fit));
+  overflow-wrap: normal;
+}
+@media (min-width: 768px) {
+  .carta-title { font-size: min(clamp(2.6rem, 6vw, 5.5rem), var(--title-fit)); }
+}
 .carta-scene.photo-left .carta-col { margin-left: auto; }
 
 /* Fotos con platos en ambos extremos: centradas, fundido corto arriba y abajo */
