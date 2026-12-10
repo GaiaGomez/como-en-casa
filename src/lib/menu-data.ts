@@ -204,12 +204,22 @@ export const MENU: MenuSection[] = [
           { name: "Punta de anca", price: "$39.000" },
           { name: "Churrasco", price: "$39.000" },
           { name: "Chuleta", price: "$37.000" },
-          { name: "Lomito de cerdo en salsa de frutos del bosque y tocineta", price: "$54.000" },
           {
             name: "Salteado",
             price: "$34.000",
             description:
               "Pimentón y cebolla salteados, acompañado de pan brioche y queso derretido. Con tu elección: res o pollo.",
+          },
+        ],
+      },
+      // Va en grupo aparte: NO lleva el acompañamiento estándar (papas a la francesa).
+      {
+        items: [
+          {
+            name: "Lomito de cerdo en salsa de frutos del bosque y tocineta",
+            price: "$54.000",
+            description:
+              "Acompañado de papa al vapor con queso crema, ensalada de lechuga, pico de gallo y guacamole.",
           },
         ],
       },
