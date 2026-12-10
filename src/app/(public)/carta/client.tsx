@@ -57,6 +57,11 @@ export function CartaClient({ sections }: { sections: MenuSection[] }) {
 
   const searching = query.trim().length > 0;
 
+  // Todos los títulos usan el MISMO tamaño: el que hace caber la palabra más
+  // larga de toda la carta (se calcula con la carta completa, no con lo filtrado,
+  // para que el tamaño no cambie al buscar o al pasar de comer a beber).
+  const titleChars = useMemo(() => Math.max(...sections.map((s) => longestWord(s.title))), [sections]);
+
   // Secciones visibles: mientras se busca, se busca en TODA la carta.
   const visible = useMemo(
     () => (searching ? filterMenu(sections, query) : sections.filter((s) => s.kind === kind)),
@@ -185,7 +190,7 @@ export function CartaClient({ sections }: { sections: MenuSection[] }) {
           </button>
         </p>
       ) : (
-        scenes.map(({ scene, secs }) => <Scene key={scene.id} scene={scene} sections={secs} />)
+        scenes.map(({ scene, secs }) => <Scene key={scene.id} scene={scene} sections={secs} titleChars={titleChars} />)
       )}
     </>
   );
@@ -193,7 +198,7 @@ export function CartaClient({ sections }: { sections: MenuSection[] }) {
 
 // ─── Una escena: foto de fondo + secciones encima ─────────────
 
-function Scene({ scene, sections }: { scene: MenuScene; sections: MenuSection[] }) {
+function Scene({ scene, sections, titleChars }: { scene: MenuScene; sections: MenuSection[]; titleChars: number }) {
   // Variables CSS que usa .carta-scene (globals.css) para acomodar la foto.
   const style = {
     "--img": `url(${sceneImage(scene.id)})`,
@@ -215,7 +220,7 @@ function Scene({ scene, sections }: { scene: MenuScene; sections: MenuSection[] 
       <div className="carta-text">
         <div className="carta-col">
           {sections.map((s, i) => (
-            <SectionBlock key={s.id} section={s} kicker={i === 0 ? scene.kicker : undefined} />
+            <SectionBlock key={s.id} section={s} kicker={i === 0 ? scene.kicker : undefined} titleChars={titleChars} />
           ))}
         </div>
       </div>
@@ -228,7 +233,7 @@ function longestWord(title: string) {
   return Math.max(...title.split(/\s+/).map((w) => w.length));
 }
 
-function SectionBlock({ section, kicker }: { section: MenuSection; kicker?: string }) {
+function SectionBlock({ section, kicker, titleChars }: { section: MenuSection; kicker?: string; titleChars: number }) {
   const items = section.groups.flatMap((g) => g.items ?? []);
   // Secciones de productos cortos (casi sin descripciones) → grupos en 2 columnas
   const twoCols = section.groups.length > 1 && items.filter((i) => i.description || i.options).length <= 1;
@@ -240,10 +245,10 @@ function SectionBlock({ section, kicker }: { section: MenuSection; kicker?: stri
       className="scroll-mt-[200px] [&+&]:mt-16"
     >
       {kicker && <p className="cec-cond mb-2 text-[12px] font-semibold tracking-[0.34em] opacity-75">{kicker}</p>}
-      {/* El tamaño se ajusta a la palabra más larga para que nunca se corte a mitad (ver .carta-title) */}
+      {/* Mismo tamaño en todos los títulos y sin cortar palabras (ver .carta-title) */}
       <h2
         className="cec-display carta-title mb-3"
-        style={{ "--title-chars": longestWord(section.title) } as React.CSSProperties}
+        style={{ "--title-chars": titleChars } as React.CSSProperties}
       >
         {section.title}
       </h2>
